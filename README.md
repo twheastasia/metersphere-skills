@@ -1,6 +1,6 @@
-# MeterSphere Skills for OpenClaw
+# MeterSphere Skills
 
-面向 **OpenClaw Agent** 的 MeterSphere 能力封装。
+面向 **AI Agent** 的 MeterSphere 能力封装，支持 **OpenCode** 和 **OpenClaw**。
 
 本项目将 **MeterSphere REST API** 与本地脚本能力整合为一套可复用的 Skills，使 Agent 能够以更稳定、更可控的方式完成以下工作：
 
@@ -8,19 +8,19 @@
 - 根据需求生成并写入 **功能用例**
 - 根据 Swagger / OpenAPI 生成并写入 **接口定义 + 接口用例**
 - 查询 **用例评审**、评审详情、评审状态、评审人
-- 回答“哪些功能用例被评审过”“某条用例关联了多少个缺陷”
+- 回答"哪些功能用例被评审过""某条用例关联了多少个缺陷"
 - 输出单条功能用例的 **详情 + 缺陷 + 评审记录**
 
 ---
 
 ## 1. 项目定位
 
-MeterSphere 本身提供完整的测试资产管理能力，但在日常使用中，以下场景往往仍存在较多重复劳动：
+MeterSphere 本身提供完整的测试资产管理能力，但在日常使用中，以下场景仍存在较多重复劳动：
 
 - 手工整理需求并编写测试用例
 - 反复从 Swagger / OpenAPI 提取接口并录入系统
 - 查询单条用例的缺陷、评审、测试计划等关联信息
-- 统计“哪些用例被评审过”“哪些用例缺陷更多”
+- 统计"哪些用例被评审过""哪些用例缺陷更多"
 - 在 Agent 场景下临时拼装请求、反复摸索 API 参数
 
 本项目的目标，是把这些高频动作沉淀为：
@@ -43,7 +43,7 @@ MeterSphere 本身提供完整的测试资产管理能力，但在日常使用�
 - 功能模块 / 功能模板
 - API 模块
 - 功能用例 / 接口定义 / 接口用例
-- 评审单 / 评审详情 / 评审模块 / 评审人
+- 评审单 / 评审详情 / 评审模板 / 评审人
 - 单条功能用例的详情、缺陷、评审记录
 
 ### 2.2 生成功能用例
@@ -83,7 +83,7 @@ MeterSphere 本身提供完整的测试资产管理能力，但在日常使用�
 
 ## 3. 推荐设计原则
 
-本项目采用 **“本地生成 + AI 增强 + 系统写入”** 的混合模式：
+本项目采用 **"本地生成 + AI 增强 + 系统写入"** 的混合模式：
 
 - **本地脚本**：负责稳定生成结构、调用真实 API、控制输出格式
 - **AI 增强**：负责补场景、润色命名、优化描述与断言
@@ -104,63 +104,78 @@ metersphere-skills/
 ├── README.md
 ├── .env.example
 ├── install.sh
-└── skills/
-    ├── SKILL.md
-    ├── references/
-    │   ├── ms-api.md
-    │   ├── ai-functional-case-prompt.md
-    │   └── ai-api-bundle-prompt.md
-    └── scripts/
-        ├── ms.sh
-        ├── ms.py
-        ├── ms_generate.py
-        ├── ms_batch.py
-        ├── ms_review_summary.py
-        ├── ms_case_report.py
-        └── ms_case_report_md.py
+└── .opencode/
+    └── skills/
+        └── metersphere/
+            ├── SKILL.md
+            ├── .env.example
+            ├── references/
+            │   ├── ms-api.md
+            │   ├── ai-functional-case-prompt.md
+            │   └── ai-api-bundle-prompt.md
+            └── scripts/
+                ├── ms.sh
+                ├── ms.py
+                ├── ms_generate.py
+                ├── ms_batch.py
+                ├── ms_review_summary.py
+                ├── ms_case_report.py
+                └── ms_case_report_md.py
 ```
 
 ### 目录说明
 
-- `skills/SKILL.md`：Skill 元信息与 Agent 执行指南
-- `skills/references/ms-api.md`：MeterSphere API 参考与能力边界说明
-- `skills/references/ai-functional-case-prompt.md`：功能用例增强提示词
-- `skills/references/ai-api-bundle-prompt.md`：接口定义 / 接口用例增强提示词
-- `skills/scripts/ms.sh`：统一 Shell 入口
-- `skills/scripts/ms.py`：基础 Python CLI
-- `skills/scripts/ms_generate.py`：本地生成草稿 JSON
-- `skills/scripts/ms_batch.py`：批量写入 MeterSphere
-- `skills/scripts/ms_review_summary.py`：用例评审汇总脚本
-- `skills/scripts/ms_case_report.py`：单用例结构化报告
-- `skills/scripts/ms_case_report_md.py`：单用例 Markdown 报告
+- `.opencode/skills/metersphere/SKILL.md`：Skill 元信息与 Agent 执行指南
+- `.opencode/skills/metersphere/references/ms-api.md`：MeterSphere API 参考与能力边界说明
+- `.opencode/skills/metersphere/references/ai-functional-case-prompt.md`：功能用例增强提示词
+- `.opencode/skills/metersphere/references/ai-api-bundle-prompt.md`：接口定义 / 接口用例增强提示词
+- `.opencode/skills/metersphere/scripts/ms.sh`：统一 Shell 入口
+- `.opencode/skills/metersphere/scripts/ms.py`：基础 Python CLI
+- `.opencode/skills/metersphere/scripts/ms_generate.py`：本地生成草稿 JSON
+- `.opencode/skills/metersphere/scripts/ms_batch.py`：批量写入 MeterSphere
+- `.opencode/skills/metersphere/scripts/ms_review_summary.py`：用例评审汇总脚本
+- `.opencode/skills/metersphere/scripts/ms_case_report.py`：单用例结构化报告
+- `.opencode/skills/metersphere/scripts/ms_case_report_md.py`：单用例 Markdown 报告
 
 ---
 
 ## 5. 安装方式
 
-### 5.1 快速开始
+### 5.1 OpenCode（推荐）
+
+#### 项目级安装
 
 ```bash
-# 通过 Clawdhub 安装（推荐，自动处理依赖和更新）
-clawdhub install metersphere
-
+# 复制到项目的 .opencode/skills 目录
+cp -R .opencode/skills/metersphere <your-project>/.opencode/skills/metersphere
 ```
 
-### 5.2 手动安装
+#### 全局安装
 
 ```bash
+mkdir -p ~/.config/opencode/skills
+cp -R .opencode/skills/metersphere ~/.config/opencode/skills/metersphere
+```
 
+#### 使用安装脚本
+
+```bash
+SKILL_PLATFORM=opencode ./install.sh
+```
+
+### 5.2 OpenClaw
+
+#### 使用安装脚本
+
+```bash
+SKILL_PLATFORM=openclaw ./install.sh
+```
+
+#### 手动安装
+
+```bash
 mkdir -p ~/.openclaw/workspace/skills
 cp -R ./skills ~/.openclaw/workspace/skills/metersphere
-
-```
-
-### 5.3 使用安装脚本
-
-```bash
-
-./install.sh
-
 ```
 
 ---
@@ -170,6 +185,10 @@ cp -R ./skills ~/.openclaw/workspace/skills/metersphere
 编辑：
 
 ```bash
+# OpenCode
+~/.config/opencode/skills/metersphere/.env
+
+# OpenClaw
 ~/.openclaw/workspace/skills/metersphere/.env
 ```
 
@@ -192,7 +211,8 @@ METERSPHERE_SECRET_KEY=your_secret_key
 ## 7. 安装后验证
 
 ```bash
-cd ~/.openclaw/workspace/skills/metersphere
+cd ~/.config/opencode/skills/metersphere
+# 或 cd ~/.openclaw/workspace/skills/metersphere
 
 ./scripts/ms.sh --help
 ./scripts/ms.sh organization list
@@ -225,7 +245,7 @@ cd ~/.openclaw/workspace/skills/metersphere
 ./scripts/ms.sh case-review list '{"projectId":"<项目ID>"}'
 ./scripts/ms.sh case-review get <reviewId>
 ./scripts/ms.sh case-review-detail list '{"projectId":"<项目ID>","reviewId":"<评审ID>","viewStatusFlag":false}'
-./scripts/ms.sh case-review-module list <projectId>
+./scripts/ms.sh case-review-template list <projectId>
 ./scripts/ms.sh case-review-user list <projectId>
 ```
 
@@ -430,10 +450,10 @@ cd ~/.openclaw/workspace/skills/metersphere
 
 如需查看更细的接口与提示词说明，请参考：
 
-- `skills/SKILL.md`
-- `skills/references/ms-api.md`
-- `skills/references/ai-functional-case-prompt.md`
-- `skills/references/ai-api-bundle-prompt.md`
+- `.opencode/skills/metersphere/SKILL.md`
+- `.opencode/skills/metersphere/references/ms-api.md`
+- `.opencode/skills/metersphere/references/ai-functional-case-prompt.md`
+- `.opencode/skills/metersphere/references/ai-api-bundle-prompt.md`
 
 ---
 

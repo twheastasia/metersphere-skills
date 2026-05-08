@@ -1,23 +1,37 @@
 ---
 name: metersphere
-description: 本项目将 MeterSphere REST API 与本地脚本能力整合,为 OpenClaw Agent 提供了一套高效、可复用的 Skills,支持自动生成功能用例、接口定义及接口用例,查询组织、项目、模块、用例评审与缺陷关联等信息,简化了测试资产管理流程,提升了团队的自动化效率。
-environment:
-  required:
-    - METERSPHERE_BASE_URL
-    - METERSPHERE_ACCESS_KEY
-    - METERSPHERE_SECRET_KEY
-  optional: []
-security:
-  requiresSecrets: true
-  sensitiveEnvironment: true
-  externalNetworkAccess: true
-  notes: 此技能需要访问 MeterSphere API，使用 ACCESS_KEY 和 SECRET_KEY 进行身份验证。请确保只向可信的 METERSPHERE_BASE_URL 发送请求。
-
+description: MeterSphere REST API 技能，支持查询组织/项目/模块/模板/功能用例/接口定义/接口用例/评审单，根据需求生成并写入功能用例，根据 Swagger/OpenAPI 生成并写入接口定义与接口用例，以及用例评审与缺陷关联分析。
+license: MIT
+compatibility: opencode
 ---
 
 # MeterSphere Skills
 
 优先用本 skill 自带脚本,不要临时手写 curl。
+
+## 环境变量
+
+### 必需环境变量
+```bash
+METERSPHERE_BASE_URL=          # MeterSphere 实例地址(如:http://172.16.200.18:8081)
+METERSPHERE_ACCESS_KEY=        # API 访问密钥
+METERSPHERE_SECRET_KEY=        # API 密钥(用于本地签名,不传输)
+```
+
+### 可选环境变量
+```bash
+METERSPHERE_PROJECT_ID=        # 默认项目 ID
+METERSPHERE_ORGANIZATION_ID=100001  # 默认组织 ID
+METERSPHERE_HEADERS_JSON=      # 额外的 HTTP 头(JSON 格式,谨慎使用)
+METERSPHERE_PROTOCOLS_JSON='["HTTP"]'  # 支持的协议
+METERSPHERE_DEFAULT_TEMPLATE_ID= # 默认模板 ID (避免使用硬编码值)
+METERSPHERE_DEFAULT_VERSION_ID=  # 默认版本 ID (避免使用硬编码值)
+```
+
+### 依赖要求
+- `python3`:运行辅助脚本和数据处理
+- `openssl`:本地生成请求签名(不传输密钥)
+- `curl`:发送 HTTP 请求到 MeterSphere API
 
 ## 选择工作流
 
@@ -27,9 +41,9 @@ security:
 
 用于:
 
-- 查组织 / 项目 / 模块 / 模板
+- 查组织 / 项目 / 模板
 - 查功能用例 / 接口定义 / 接口用例
-- 查评审单 / 评审详情 / 评审人 / 评审模块
+- 查评审单 / 评审详情 / 评审人 / 评审模板
 - 回答"哪些用例被评审过"
 - 回答"这条用例关联了多少个缺陷 / 哪些用例缺陷最多"
 - 当用户查询某个功能用例时,返回:用例详情 + 缺陷 + 评审记录
@@ -49,7 +63,7 @@ security:
 ./scripts/ms.sh case-review list '{"projectId":"<项目ID>"}'
 ./scripts/ms.sh case-review get <reviewId>
 ./scripts/ms.sh case-review-detail list '{"projectId":"<项目ID>","reviewId":"<评审ID>","viewStatusFlag":false}'
-./scripts/ms.sh case-review-module list <projectId>
+./scripts/ms.sh case-review-template list <projectId>
 ./scripts/ms.sh case-review-user list <projectId>
 ./scripts/ms.sh reviewed-summary <projectId> [keyword]
 ./scripts/ms.sh case-report <projectId> <caseId>
@@ -232,30 +246,6 @@ security:
 - 某条功能用例关联了多少个缺陷
 - 某个功能用例的详情、缺陷、评审记录
 - 哪些功能用例的缺陷关联数更多
-
-## 环境变量
-
-### 必需环境变量
-```bash
-METERSPHERE_BASE_URL=          # MeterSphere 实例地址(如:http://172.16.200.18:8081)
-METERSPHERE_ACCESS_KEY=        # API 访问密钥
-METERSPHERE_SECRET_KEY=        # API 密钥(用于本地签名,不传输)
-```
-
-### 可选环境变量
-```bash
-METERSPHERE_PROJECT_ID=        # 默认项目 ID
-METERSPHERE_ORGANIZATION_ID=100001  # 默认组织 ID
-METERSPHERE_HEADERS_JSON=      # 额外的 HTTP 头(JSON 格式,谨慎使用)
-METERSPHERE_PROTOCOLS_JSON='["HTTP"]'  # 支持的协议
-METERSPHERE_DEFAULT_TEMPLATE_ID= # 默认模板 ID (避免使用硬编码值)
-METERSPHERE_DEFAULT_VERSION_ID=  # 默认版本 ID (避免使用硬编码值)
-```
-
-### 依赖要求
-- `python3`:运行辅助脚本和数据处理
-- `openssl`:本地生成请求签名(不传输密钥)
-- `curl`:发送 HTTP 请求到 MeterSphere API
 
 ## 输出要求
 
